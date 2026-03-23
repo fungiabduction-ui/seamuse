@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SEA MUSE — Sistema Contable</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0a0a0f;--s1:#111118;--s2:#1a1a24;--s3:#22222f;--br:#2a2a3a;
+  --ac:#00e5a0;--ac2:#7c6fff;--ac3:#ff6b35;
+  --tx:#e8e8f0;--tx2:#8888a0;--tx3:#55556a;
+  --er:#ff4455;--wn:#ffaa00;
+  --mo:'Space Mono',monospace;--sa:'Syne',sans-serif;--ms:'Montserrat',sans-serif;
+  --touch:48px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--sa);min-height:100%;overflow-x:hidden;transition:background .25s,color .25s}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,160,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,.02) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh}
+header{border-bottom:1px solid var(--br);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,10,15,.97);position:sticky;top:0;z-index:100;gap:8px}
+.logo{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.lb{background:var(--ac);color:#000;font-family:var(--mo);font-size:9px;font-weight:700;padding:3px 6px;letter-spacing:1px}
+.logo h1{font-size:14px;font-weight:800;color:var(--tx);font-family:var(--sa)}
+.logo span{color:var(--ac)}
+.hm{font-family:var(--mo);font-size:8px;color:var(--tx3);text-align:right;line-height:1.5;flex-shrink:0}
+.hdr-btns{display:flex;gap:5px;flex-shrink:0}
+.hbtn{background:var(--s2);border:1px solid var(--br);color:var(--tx);font-size:14px;width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:2px;transition:all .15s}
+.hbtn:hover{border-color:var(--ac);color:var(--ac)}
+.nav-tabs{display:flex;border-bottom:1px solid var(--br);background:var(--s1);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex-shrink:0;position:sticky;top:54px;z-index:99}
+.nav-tabs::-webkit-scrollbar{display:none}
+.tab-btn{background:none;border:none;color:var(--tx2);font-family:var(--mo);font-size:8px;letter-spacing:.3px;padding:10px 11px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0;min-height:38px;text-transform:uppercase;transition:color .15s,border-color .15s}
+.tab-btn.active{color:var(--ac);border-bottom-color:var(--ac)}
+.panel{display:none;flex-direction:column;gap:14px;padding:14px}
+.panel.active{display:flex}
+.card{background:var(--s1);border:1px solid var(--br);padding:14px}
+.ct{font-family:var(--mo);font-size:8px;letter-spacing:1.5px;color:var(--ac);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.ct.red{color:var(--er)}.ct.wn{color:var(--wn)}.ct.pur{color:var(--ac2)}.ct.org{color:var(--ac3)}.ct.blue{color:#44aaff}
+.ct::after{content:'';flex:1;height:1px;background:var(--br)}
+label{font-family:var(--mo);font-size:8px;letter-spacing:.8px;color:var(--tx2);display:block;margin-bottom:4px;text-transform:uppercase}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--br);color:var(--tx);font-family:var(--mo);font-size:13px;padding:9px 11px;outline:none;transition:border-color .2s;border-radius:0;-webkit-appearance:none;min-height:var(--touch)}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)}
+select option{background:var(--bg)}
+textarea{resize:vertical;min-height:70px}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+input[type=month]{font-family:var(--mo);font-size:12px}
+.btn{font-family:var(--mo);font-size:10px;letter-spacing:.8px;text-transform:uppercase;padding:0 14px;border:none;cursor:pointer;height:var(--touch);display:inline-flex;align-items:center;justify-content:center;font-weight:700;gap:5px;transition:all .15s}
+.btn-p{background:var(--ac);color:#000}.btn-p:hover{opacity:.85}
+.btn-s{background:transparent;color:var(--tx2);border:1px solid var(--br)}.btn-s:hover{color:var(--tx);border-color:var(--tx)}
+.btn-d{background:transparent;color:var(--er);border:1px solid var(--er)}.btn-d:hover{background:var(--er);color:#fff}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.gbtn{background:var(--ac);color:#000;font-family:var(--mo);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border:none;cursor:pointer;padding:15px;width:100%;min-height:52px;transition:opacity .15s}
+.gbtn:hover{opacity:.85}
+.gbtn.red{background:var(--er);color:#fff}
+.gbtn.wn{background:var(--wn);color:#000}
+.gbtn.blue{background:#44aaff;color:#000}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:var(--s2);border:1px solid var(--br);padding:13px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ac)}
+.kpi.neg::before{background:var(--er)}.kpi.wn::before{background:var(--wn)}.kpi.pur::before{background:var(--ac2)}.kpi.org::before{background:var(--ac3)}.kpi.blue::before{background:#44aaff}
+.kicon{font-size:16px;margin-bottom:5px}
+.klbl{font-family:var(--mo);font-size:7px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase;margin-bottom:4px}
+.kval{font-family:var(--mo);font-size:13px;font-weight:700;color:var(--ac)}
+.kval.neg{color:var(--er)}.kval.wn{color:var(--wn)}.kval.pur{color:var(--ac2)}.kval.org{color:var(--ac3)}.kval.blue{color:#44aaff}
+.ksub{font-family:var(--mo);font-size:8px;color:var(--tx3);margin-top:3px}
+.tkout{background:var(--bg);border:1px solid var(--br);border-left:3px solid var(--ac);padding:14px;font-family:var(--mo);font-size:11px;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+.tkout.red{border-left-color:var(--er)}.tkout.wn{border-left-color:var(--wn)}
+.dv{height:1px;background:var(--br);margin:8px 0}
+.hi{background:var(--s1);border:1px solid var(--br);border-left:3px solid var(--br);padding:11px 13px;margin-bottom:5px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.hi.egr{border-left-color:rgba(255,68,85,.3)}
+.hid{font-family:var(--mo);font-size:10px;color:var(--ac);font-weight:700}
+.hid.red{color:var(--er)}.hid.blue{color:#44aaff}
+.hdate{font-family:var(--mo);font-size:8px;color:var(--tx3);margin-top:1px}
+.hdesc{font-family:var(--mo);font-size:9px;color:var(--tx2);margin-top:2px}
+.htot{font-family:var(--mo);font-size:12px;font-weight:700;color:var(--tx);text-align:right;flex-shrink:0}
+.htot.er{color:var(--er)}.htot.wn{color:var(--wn)}.htot.blue{color:#44aaff}
+.hdel{background:none;border:1px solid var(--br);color:var(--tx3);font-size:14px;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--mo);transition:all .15s}
+.hdel:hover{border-color:var(--er);color:var(--er)}
+.mhdr{font-family:var(--mo);font-size:8px;letter-spacing:2px;color:var(--tx3);text-transform:uppercase;padding:10px 0 5px;border-bottom:1px solid var(--br);margin-bottom:5px}
+.badge{font-family:var(--mo);font-size:7px;letter-spacing:.8px;padding:2px 5px}
+.bok{background:rgba(0,229,160,.15);color:var(--ac)}
+.bwn{background:rgba(255,170,0,.15);color:var(--wn)}
+.ber{background:rgba(255,68,85,.15);color:var(--er)}
+.bpur{background:rgba(124,111,255,.15);color:var(--ac2)}
+.bblue{background:rgba(68,170,255,.15);color:#44aaff}
+.imp-row{display:grid;grid-template-columns:1fr 65px 75px 28px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(42,42,58,.3)}
+.imp-row:last-child{border-bottom:none}
+.ii{min-height:36px!important;font-size:11px!important;padding:5px 8px!important}
+.pbar-w{background:var(--s3);height:4px;overflow:hidden;margin-top:5px}
+.pbar{height:100%;background:var(--ac);transition:width .4s}
+.pbar.er{background:var(--er)}.pbar.wn{background:var(--wn)}
+.cw{position:relative;height:190px;margin:8px 0}
+.cw2{position:relative;height:220px;margin:8px 0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-family:var(--mo);font-size:9px}
+th{background:var(--s3);color:var(--tx2);letter-spacing:.8px;text-transform:uppercase;padding:7px 9px;text-align:left;border-bottom:1px solid var(--br);white-space:nowrap}
+td{padding:6px 9px;border-bottom:1px solid rgba(42,42,58,.3);color:var(--tx);white-space:nowrap}
+tr:hover td{background:rgba(0,229,160,.02)}
+td.ac{color:var(--ac)}td.mu{color:var(--tx3)}td.wn{color:var(--wn)}td.er{color:var(--er)}td.pur{color:var(--ac2)}td.org{color:var(--ac3)}td.blue{color:#44aaff}
+tr.tot-row td{background:var(--s3);font-weight:700;border-top:1px solid var(--br)}
+.motor-box{background:var(--s2);border:1px solid var(--ac);border-left:4px solid var(--ac);padding:14px;margin-bottom:4px}
+.motor-ttl{font-family:var(--mo);font-size:7px;letter-spacing:2px;color:var(--tx3);text-transform:uppercase;margin-bottom:6px}
+.motor-val{font-family:var(--mo);font-size:22px;font-weight:700;color:var(--ac)}
+.motor-val.neg{color:var(--er)}
+.motor-sub{font-family:var(--mo);font-size:8px;color:var(--tx3);margin-top:5px;line-height:1.8}
+.price-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:4px}
+.pc{background:var(--s2);border:1px solid var(--br);padding:11px;position:relative;overflow:hidden}
+.pc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.pc.btc::before{background:#ff6b35}.pc.blue::before{background:#ffaa00}.pc.usdt::before{background:#7c6fff}
+.pc-icon{font-size:14px;margin-bottom:3px}
+.pc-lbl{font-family:var(--mo);font-size:7px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase;margin-bottom:3px}
+.pc-val{font-family:var(--mo);font-size:11px;font-weight:700}
+.pc-sub{font-family:var(--mo);font-size:8px;color:var(--tx3);margin-top:2px}
+.margin-ok{color:var(--ac)}.margin-wn{color:var(--wn)}.margin-er{color:var(--er)}
+/* CONFIG COLOR ROWS */
+.cfg-color-section{margin-bottom:14px}
+.cfg-color-label{font-family:var(--mo);font-size:7px;letter-spacing:1.5px;color:var(--tx3);text-transform:uppercase;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--br)}
+.cfg-color-row{display:grid;grid-template-columns:140px 44px 1fr;gap:8px;align-items:center;margin-bottom:7px}
+.cfg-color-name{font-family:var(--mo);font-size:9px;color:var(--tx2)}
+.cfg-color-row input[type=color]{width:44px;height:34px;padding:2px;cursor:pointer;min-height:unset;flex-shrink:0;border-radius:0}
+.cfg-color-row input[type=text]{height:34px;min-height:unset;font-size:11px}
+/* NOTIF */
+.notif{position:fixed;bottom:14px;right:14px;left:14px;background:var(--ac);color:#000;font-family:var(--mo);font-size:11px;font-weight:700;padding:11px 18px;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s ease;text-align:center}
+.notif.show{transform:translateY(0);opacity:1}
+.notif.err{background:var(--er);color:#fff}
+/* MODAL */
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:500;align-items:center;justify-content:center;padding:14px}
+.mov.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--br);border-top:2px solid var(--ac);padding:18px;width:100%;max-height:84vh;overflow-y:auto}
+.modal.red{border-top-color:var(--er)}
+.mtit{font-family:var(--mo);font-size:8px;letter-spacing:1.5px;color:var(--ac);text-transform:uppercase;margin-bottom:12px}
+.mtit.red{color:var(--er)}
+.mfoot{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--br)}
+@media(min-width:768px){.panel{padding:22px 26px;gap:18px}.card{padding:20px}.fr2{grid-template-columns:repeat(3,1fr)}.kpi-grid{grid-template-columns:repeat(4,1fr)}.cw{height:230px}.cw2{height:260px}}
+@media(max-width:380px){.fr3{grid-template-columns:1fr 1fr}.price-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">
+    <div class="lb" id="hdr-lb">SM</div>
+    <h1 id="hdr-nombre">SEA <span>MUSE</span></h1>
+  </div>
+  <div id="hm" class="hm"></div>
+  <div class="hdr-btns">
+    <button class="hbtn" onclick="exportJSON()" title="Exportar JSON">⬇</button>
+    <button class="hbtn" onclick="document.getElementById('impFile').click()" title="Importar">⬆</button>
+    <input type="file" id="impFile" accept=".json" style="display:none" onchange="importJSON(this)">
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('liquidez',this)">💧 Liquidez</button>
+  <button class="tab-btn" onclick="showTab('costos',this)">🧮 Costos</button>
+  <button class="tab-btn" onclick="showTab('fijos',this)">🏢 Costos Fijos</button>
+  <button class="tab-btn" onclick="showTab('egresos',this)">📤 Egresos</button>
+  <button class="tab-btn" onclick="showTab('inversiones',this)">📈 Inversiones</button>
+  <button class="tab-btn" onclick="showTab('dashboard',this)">📊 Dashboard</button>
+  <button class="tab-btn" onclick="showTab('nube',this)">☁ Nube</button>
+  <button class="tab-btn" onclick="showTab('config',this)">⚙ Config</button>
+</div>
+
+<!-- ══ LIQUIDEZ ══ -->
+<div id="tab-liquidez" class="panel active">
+  <div class="card">
+    <div class="ct">💧 Motor de Liquidez — Período Mensual</div>
+    <div class="fr2">
+      <div><label>Mes</label><input type="month" id="lq-mes"></div>
+      <div><label>Descripción (opt.)</label><input type="text" id="lq-desc" placeholder="Ej: facturación tienda"></div>
+    </div>
+    <div class="fr2">
+      <div><label>Facturación bruta ($)</label><input type="number" id="lq-bruta" placeholder="5000000" oninput="calcLq()"></div>
+      <div><label>Cantidad de ventas</label><input type="number" id="lq-ventas" placeholder="75" oninput="calcLq()"></div>
+    </div>
+    <div class="fr2">
+      <div><label>Artículos vendidos (u.)</label><input type="number" id="lq-arts" placeholder="75" oninput="calcLq()"></div>
+      <div><label>Costo prom. reposición ($)</label><input type="number" id="lq-crepo" placeholder="800" oninput="calcLq()"></div>
+    </div>
+    <div class="ct wn" style="margin-top:4px">💸 Descuentos / Impuestos</div>
+    <div id="lq-imps"></div>
+    <button class="btn btn-s" style="width:100%;margin-bottom:12px" onclick="addLqImp()">+ Agregar descuento / impuesto</button>
+    <div id="lq-res" style="display:none"></div>
+    <button class="gbtn" style="margin-top:10px" onclick="guardarLq()">✓ GUARDAR PERÍODO</button>
+  </div>
+  <div class="card">
+    <div class="ct">📋 Historial por Mes</div>
+    <div id="lq-hist"></div>
+  </div>
+</div>
+
+<!-- ══ COSTOS ══ -->
+<div id="tab-costos" class="panel">
+  <div class="card">
+    <div class="ct wn">🧮 Calculadora de Productos</div>
+    <div style="font-family:var(--mo);font-size:9px;color:var(--tx3);margin-bottom:12px;line-height:1.8">Nombre · Costo · Cantidad · Multiplicador de precio (ej: ×5 → $2000 costo = $10.000 PVP sugerido) · PVP manual · Margen</div>
+    <div id="prod-hdr" style="display:grid;grid-template-columns:1fr 75px 45px 50px 75px 28px;gap:6px;margin-bottom:4px">
+      <span style="font-family:var(--mo);font-size:7px;color:var(--tx3);letter-spacing:1px;text-transform:uppercase">Producto</span>
+      <span style="font-family:var(--mo);font-size:7px;color:var(--tx3);letter-spacing:1px;text-transform:uppercase">Costo $</span>
+      <span style="font-family:var(--mo);font-size:7px;color:var(--tx3);letter-spacing:1px;text-transform:uppercase">Qty</span>
+      <span style="font-family:var(--mo);font-size:7px;color:var(--tx3);letter-spacing:1px;text-transform:uppercase">× Mult</span>
+      <span style="font-family:var(--mo);font-size:7px;color:var(--tx3);letter-spacing:1px;text-transform:uppercase">PVP</span>
+      <span></span>
+    </div>
+    <div id="prod-calc-list"></div>
+    <button class="btn btn-s" style="width:100%;margin-bottom:12px" onclick="addProd()">+ Agregar producto</button>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn btn-p" onclick="calcProds()" style="flex:1">Calcular márgenes</button>
+      <button class="btn btn-s" onclick="saveProdCalc()">💾 Guardar</button>
+    </div>
+    <div id="prod-calc-res" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <div class="ct wn">📊 Análisis de margen por producto</div>
+    <div class="cw2"><canvas id="cProdMargen"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📦 Productos Guardados</div>
+    <div id="prods-guardados"></div>
+  </div>
+</div>
+
+<!-- ══ EGRESOS ══ -->
+<div id="tab-egresos" class="panel">
+  <div id="motor-egr"></div>
+  <div class="card">
+    <div class="ct red">📤 Registrar Egreso</div>
+    <div class="fr2">
+      <div><label>Mes</label><input type="month" id="e-mes"></div>
+      <div><label>Categoría</label>
+        <select id="e-cat"><option>Operativo</option><option>Publicidad</option><option>Packaging</option><option>Logística</option><option>Plataformas</option><option>Reposición de stock</option><option>Personal</option><option>Fondo de reposición</option><option>Otro</option></select>
+      </div>
+    </div>
+    <div style="margin-bottom:10px"><label>Concepto</label><input type="text" id="e-concepto" placeholder="Descripción del gasto"></div>
+    <div class="fr2">
+      <div><label>Monto ($)</label><input type="number" id="e-monto" placeholder="0" oninput="prevEgr()"></div>
+      <div><label>Medio de pago</label><select id="e-medio"><option>Efectivo</option><option>Transferencia</option><option>Débito</option><option>Crédito</option><option>Mercado Pago</option></select></div>
+    </div>
+    <div id="e-prev" style="display:none;margin-bottom:10px"></div>
+    <div style="margin-bottom:10px"><label>Observaciones</label><input type="text" id="e-obs" placeholder="Opcional"></div>
+    <button class="gbtn red" onclick="guardarEgr()">🔴 REGISTRAR EGRESO</button>
+  </div>
+  <div class="card">
+    <div class="ct red">📋 Historial de Egresos</div>
+    <div class="fr2" style="margin-bottom:10px">
+      <select id="e-fil-mes" onchange="renderEgrs()" style="font-size:11px;min-height:36px"><option value="">Todos los meses</option></select>
+      <select id="e-fil-cat" onchange="renderEgrs()" style="font-size:11px;min-height:36px"><option value="">Todas las categorías</option><option>Operativo</option><option>Publicidad</option><option>Packaging</option><option>Logística</option><option>Plataformas</option><option>Reposición de stock</option><option>Personal</option><option>Fondo de reposición</option><option>Otro</option></select>
+    </div>
+    <div id="e-hist"></div>
+    <div id="e-total"></div>
+  </div>
+</div>
+
+<!-- ══ COSTOS FIJOS ══ -->
+<div id="tab-fijos" class="panel">
+  <div class="card">
+    <div class="ct blue">🏢 Registrar Costo Fijo</div>
+    <div style="font-family:var(--mo);font-size:9px;color:var(--tx3);margin-bottom:12px;line-height:1.8">Showroom, expensas, servicios, sueldos fijos. Se asocian a un mes y afectan la liquidez del período.</div>
+    <div class="fr2">
+      <div><label>Mes</label><input type="month" id="cf-mes"></div>
+      <div><label>Categoría</label><select id="cf-cat"><option>Showroom / Local</option><option>Expensas</option><option>Servicios</option><option>Sueldo / Personal fijo</option><option>Alquiler</option><option>Marketing fijo</option><option>Suscripciones</option><option>Otro fijo</option></select></div>
+    </div>
+    <div style="margin-bottom:10px"><label>Concepto</label><input type="text" id="cf-concepto" placeholder="Ej: Showroom Palermo"></div>
+    <div class="fr2">
+      <div><label>Monto mensual ($)</label><input type="number" id="cf-monto" placeholder="0"></div>
+      <div><label>Recurrente</label><select id="cf-rec"><option value="0">Solo este mes</option><option value="1">Recurrente</option></select></div>
+    </div>
+    <div style="margin-bottom:10px"><label>Notas</label><input type="text" id="cf-notas" placeholder="Opcional"></div>
+    <button class="gbtn blue" onclick="guardarCF()">✓ REGISTRAR COSTO FIJO</button>
+  </div>
+  <div class="card">
+    <div class="ct blue">📋 Costos Fijos Registrados</div>
+    <select id="cf-fil-mes" onchange="renderCFs()" style="width:100%;font-size:11px;min-height:36px;margin-bottom:10px"><option value="">Todos los meses</option></select>
+    <div id="cf-hist"></div>
+    <div id="cf-total"></div>
+  </div>
+</div>
+
+<!-- ══ INVERSIONES ══ -->
+<div id="tab-inversiones" class="panel">
+  <div id="motor-inv"></div>
+  <div class="card">
+    <div class="ct blue">📡 Precios en Tiempo Real</div>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+      <button class="btn btn-s" onclick="fetchPrecios()" style="font-size:9px;height:34px;padding:0 12px">↺ Actualizar</button>
+      <div id="priceStatus" style="font-family:var(--mo);font-size:8px;color:var(--tx3)"></div>
+    </div>
+    <div class="price-grid">
+      <div class="pc btc"><div class="pc-icon">₿</div><div class="pc-lbl">Bitcoin</div><div class="pc-val" id="btcVal" style="color:#ff6b35">—</div><div class="pc-sub" id="btcChg">—</div></div>
+      <div class="pc blue"><div class="pc-icon">💵</div><div class="pc-lbl">Dólar Blue</div><div class="pc-val" id="blueVal" style="color:#ffaa00">—</div><div class="pc-sub" id="blueSub">—</div></div>
+      <div class="pc usdt"><div class="pc-icon">🪙</div><div class="pc-lbl">USDT</div><div class="pc-val" id="usdtVal" style="color:#7c6fff">—</div><div class="pc-sub" id="usdtSub">—</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct wn">📈 Registrar Inversión</div>
+    <div class="fr2">
+      <div><label>Mes</label><input type="month" id="inv-mes"></div>
+      <div><label>Tipo de activo</label>
+        <select id="inv-activo" onchange="updInvPrev()">
+          <option value="USD">💵 Dólar Blue</option><option value="USDT">🪙 USDT</option><option value="BTC">₿ Bitcoin</option>
+          <option value="PROD">📦 Producto / Stock</option><option value="FONDO_REPO">🔄 Fondo de reposición</option><option value="OTRO">📌 Otro</option>
+        </select>
+      </div>
+    </div>
+    <div id="inv-prod-row" style="display:none;margin-bottom:10px"><label>Producto guardado</label><select id="inv-prod-sel" onchange="updInvPrev()" style="min-height:38px;font-size:11px"><option value="">— Seleccionar —</option></select></div>
+    <div style="margin-bottom:10px"><label>Descripción</label><input type="text" id="inv-desc" placeholder="Ej: compra DCA, stock verano..."></div>
+    <div class="fr2">
+      <div><label>Monto ($ARS)</label><input type="number" id="inv-monto" placeholder="500000" oninput="updInvPrev()"></div>
+      <div><label>Fuente de capital</label><select id="inv-fuente"><option>Liquidez operativa</option><option>Liquidez externa</option><option>Mixto</option></select></div>
+    </div>
+    <div class="fr2">
+      <div><label>Valor actual ($ARS, opt.)</label><input type="number" id="inv-actual" placeholder="Valor hoy" oninput="updInvPrev()"></div>
+      <div><label>Notas</label><input type="text" id="inv-notas" placeholder="Opcional"></div>
+    </div>
+    <div id="inv-prev" style="display:none;margin-bottom:10px"></div>
+    <button class="gbtn wn" onclick="guardarInv()">🟡 REGISTRAR INVERSIÓN</button>
+  </div>
+  <div class="card">
+    <div class="ct wn">💼 Portafolio</div>
+    <div id="inv-port"></div>
+    <div class="dv"></div>
+    <div id="inv-hist"></div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="tab-dashboard" class="panel">
+  <div id="dash-motor"></div>
+  <div class="card">
+    <div class="ct">📊 Dashboard Financiero</div>
+    <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap">
+      <div style="flex:1;min-width:140px"><label>Período</label><select id="dash-mes-sel" onchange="renderDash()" style="width:100%"><option value="">Todo el período</option></select></div>
+    </div>
+    <div id="dash-kpis"></div>
+  </div>
+  <!-- 2-col charts like index.html -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="card" style="padding:10px">
+      <div class="ct" style="margin-bottom:4px">Ingresos vs Egresos</div>
+      <div class="cw2"><canvas id="cBar"></canvas></div>
+    </div>
+    <div class="card" style="padding:10px">
+      <div class="ct" style="margin-bottom:4px">Mix de categorías</div>
+      <div class="cw2"><canvas id="cDough"></canvas></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="card" style="padding:10px">
+      <div class="ct" style="margin-bottom:4px">Resultado neto mensual</div>
+      <div class="cw"><canvas id="cLine"></canvas></div>
+    </div>
+    <div class="card" style="padding:10px">
+      <div class="ct" style="margin-bottom:4px">Liquidez disponible</div>
+      <div class="cw"><canvas id="cLiq"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct wn">📊 Análisis de margen por producto</div>
+    <div class="cw2"><canvas id="cDashMargen"></canvas></div>
+    <div class="dv"></div>
+    <div id="dash-margen-table"></div>
+  </div>
+  <div class="card">
+    <div class="ct">📅 Histórico Mensual</div>
+    <div id="dash-historico"></div>
+  </div>
+  <div class="card">
+    <div class="ct wn">📋 Estado Financiero</div>
+    <div id="dash-estado"></div>
+  </div>
+</div>
+
+<!-- ══ NUBE ══ -->
+<div id="tab-nube" class="panel">
+  <div class="card">
+    <div class="ct">☁ GitHub Sync</div>
+    <div style="font-family:var(--mo);font-size:9px;color:var(--tx2);margin-bottom:12px;line-height:1.8">Guardá y sincronizá tus datos en GitHub. El token se guarda solo en este dispositivo.</div>
+    <div style="margin-bottom:10px"><label>Token (PAT)</label><input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxx"></div>
+    <div class="fr2"><div><label>Usuario</label><input type="text" id="gh-user" placeholder="tu-usuario"></div><div><label>Repositorio</label><input type="text" id="gh-repo" placeholder="seamuse-datos"></div></div>
+    <div style="margin-bottom:12px"><label>Archivo</label><input type="text" id="gh-file" value="datos.json"></div>
+    <div class="btn-row" style="margin-bottom:10px">
+      <button class="btn btn-p" onclick="ghSave()">⬆ Guardar</button>
+      <button class="btn btn-s" onclick="ghLoad()">⬇ Cargar</button>
+      <button class="btn btn-s" onclick="saveGHCfg()">💾 Config</button>
+      <button class="btn btn-s" onclick="ghTest()">🔌 Probar</button>
+    </div>
+    <div id="gh-st" style="font-family:var(--mo);font-size:9px;color:var(--tx3);padding:6px 0">—</div>
+  </div>
+  <div class="card">
+    <div class="ct">📁 Local</div>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="exportJSON()">⬇ JSON</button>
+      <button class="btn btn-s" onclick="exportCSV()">⬇ CSV</button>
+      <button class="btn btn-s" onclick="document.getElementById('impFile').click()">⬆ Importar</button>
+      <button class="btn btn-d" onclick="clearAll()">🗑 Borrar todo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFIG ══ -->
+<div id="tab-config" class="panel">
+  <div class="card">
+    <div class="ct">🏪 Identidad del Sistema</div>
+    <div class="fr2">
+      <div><label>Nombre de la tienda</label><input type="text" id="cfg-nombre" placeholder="SEA MUSE"></div>
+      <div><label>Siglas (badge header)</label><input type="text" id="cfg-lb" placeholder="SM" maxlength="4"></div>
+    </div>
+    <div style="margin-bottom:10px"><label>Tipografía principal</label>
+      <select id="cfg-font" onchange="applyFont(this.value)" style="min-height:36px;font-size:11px">
+        <option value="sa">Syne (default)</option>
+        <option value="mo">Space Mono</option>
+        <option value="ms">Montserrat</option>
+      </select>
+    </div>
+    <button class="btn btn-p" onclick="saveIdent()">💾 Guardar identidad</button>
+  </div>
+
+  <div class="card">
+    <div class="ct">🎨 Colores del Sistema</div>
+    <div style="font-family:var(--mo);font-size:9px;color:var(--tx3);margin-bottom:14px;line-height:1.8">Los cambios se aplican al instante. Guardá para que persistan al recargar.</div>
+
+    <div class="cfg-color-section">
+      <div class="cfg-color-label">Fondos y superficies</div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Fondo principal</span><input type="color" id="c-bg" oninput="applyColor('bg',this.value)"><input type="text" id="c-bg-h" maxlength="7" oninput="syncColorHex('bg')"></div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Superficie 1 (cards)</span><input type="color" id="c-s1" oninput="applyColor('s1',this.value)"><input type="text" id="c-s1-h" maxlength="7" oninput="syncColorHex('s1')"></div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Superficie 2 (KPIs)</span><input type="color" id="c-s2" oninput="applyColor('s2',this.value)"><input type="text" id="c-s2-h" maxlength="7" oninput="syncColorHex('s2')"></div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Superficie 3 (hover)</span><input type="color" id="c-s3" oninput="applyColor('s3',this.value)"><input type="text" id="c-s3-h" maxlength="7" oninput="syncColorHex('s3')"></div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Bordes / líneas</span><input type="color" id="c-br" oninput="applyColor('br',this.value)"><input type="text" id="c-br-h" maxlength="7" oninput="syncColorHex('br')"></div>
+    </div>
+
+    <div class="cfg-color-section">
+      <div class="cfg-color-label">Textos</div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Texto principal</span><input type="color" id="c-tx" oninput="applyColor('tx',this.value)"><input type="text" id="c-tx-h" maxlength="7" oninput="syncColorHex('tx')"></div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Texto secundario</span><input type="color" id="c-tx2" oninput="applyColor('tx2',this.value)"><input type="text" id="c-tx2-h" maxlength="7" oninput="syncColorHex('tx2')"></div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Texto terciario</span><input type="color" id="c-tx3" oninput="applyColor('tx3',this.value)"><input type="text" id="c-tx3-h" maxlength="7" oninput="syncColorHex('tx3')"></div>
+    </div>
+
+    <div class="cfg-color-section">
+      <div class="cfg-color-label">Colores de acento</div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Acento principal</span><input type="color" id="c-ac" oninput="applyColor('ac',this.value)"><input type="text" id="c-ac-h" maxlength="7" oninput="syncColorHex('ac')"></div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Acento 2 (violeta)</span><input type="color" id="c-ac2" oninput="applyColor('ac2',this.value)"><input type="text" id="c-ac2-h" maxlength="7" oninput="syncColorHex('ac2')"></div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Acento 3 (naranja)</span><input type="color" id="c-ac3" oninput="applyColor('ac3',this.value)"><input type="text" id="c-ac3-h" maxlength="7" oninput="syncColorHex('ac3')"></div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Error / peligro</span><input type="color" id="c-er" oninput="applyColor('er',this.value)"><input type="text" id="c-er-h" maxlength="7" oninput="syncColorHex('er')"></div>
+      <div class="cfg-color-row"><span class="cfg-color-name">Advertencia / oro</span><input type="color" id="c-wn" oninput="applyColor('wn',this.value)"><input type="text" id="c-wn-h" maxlength="7" oninput="syncColorHex('wn')"></div>
+    </div>
+
+    <div style="font-family:var(--mo);font-size:8px;color:var(--tx3);margin-bottom:10px;letter-spacing:1px">PRESETS RÁPIDOS</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="btn btn-s" style="height:32px;font-size:8px" onclick="applyPreset('default')">🟢 Default</button>
+      <button class="btn btn-s" style="height:32px;font-size:8px" onclick="applyPreset('rosa')">🌹 Rosa Viejo</button>
+      <button class="btn btn-s" style="height:32px;font-size:8px" onclick="applyPreset('purple')">🟣 Purple</button>
+      <button class="btn btn-s" style="height:32px;font-size:8px" onclick="applyPreset('red')">🔴 Red</button>
+      <button class="btn btn-s" style="height:32px;font-size:8px" onclick="applyPreset('blue')">🔵 Blue</button>
+      <button class="btn btn-s" style="height:32px;font-size:8px" onclick="applyPreset('light')">☀️ Light</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="saveColors()">💾 Guardar colores</button>
+      <button class="btn btn-s" onclick="applyPreset('default');saveColors()">↺ Restaurar default</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📦 Impuestos Predefinidos</div>
+    <div style="font-size:9px;color:var(--tx3);margin-bottom:10px;line-height:1.8;font-family:var(--mo)">Se cargan automáticamente en cada nuevo período de liquidez.</div>
+    <div id="cfg-imps"></div>
+    <button class="btn btn-s" style="width:100%;margin-bottom:10px" onclick="addCfgImp()">+ Agregar impuesto</button>
+    <button class="btn btn-p" onclick="saveCfgImps()">💾 Guardar impuestos</button>
+  </div>
+</div>
+
+</div>
+<div class="notif" id="notif"></div>
+<div class="mov" id="modal"><div id="mbox" class="modal"><div id="mtit" class="mtit"></div><div id="mbody"></div><div id="mfoot" class="mfoot"></div></div></div>
+
+<script>
+// ══ CORE ══
+const SK='seamuse_v4';
+function ld(){try{return JSON.parse(localStorage.getItem(SK))||{};}catch{return{};}}
+function sd(d){localStorage.setItem(SK,JSON.stringify(d));}
+function sN(msg,type){const n=document.getElementById('notif');n.textContent=msg;n.className='notif show'+(type?' '+type:'');clearTimeout(n._t);n._t=setTimeout(()=>n.className='notif',2600);}
+function fi(n){return Math.round(n).toLocaleString('es-AR');}
+function fv(n){if(n===null||n===undefined||isNaN(n))return'$0';return(n<0?'−$':'$')+fi(Math.abs(n));}
+function fmtp(n){return(n||0).toFixed(1)+'%';}
+function mesHoy(){return new Date().toISOString().substring(0,7);}
+function mesLabel(ym){if(!ym)return'';const[y,m]=ym.split('-');return['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][parseInt(m)-1]+' '+y;}
+function mesLong(ym){if(!ym)return'';const[y,m]=ym.split('-');return['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][parseInt(m)-1]+' '+y;}
+function mgCls(v){return v>50?'ac':v>30?'wn':'er';}
+
+// ══ COLOR SYSTEM ══
+const COLOR_VARS=['bg','s1','s2','s3','br','tx','tx2','tx3','ac','ac2','ac3','er','wn'];
+const PRESETS_DEF={
+  default:{bg:'#0a0a0f',s1:'#111118',s2:'#1a1a24',s3:'#22222f',br:'#2a2a3a',tx:'#e8e8f0',tx2:'#8888a0',tx3:'#55556a',ac:'#00e5a0',ac2:'#7c6fff',ac3:'#ff6b35',er:'#ff4455',wn:'#ffaa00'},
+  rosa:{bg:'#0d0a0b',s1:'#15100f',s2:'#1e1514',s3:'#29191a',br:'#3a2020',tx:'#f0e8ea',tx2:'#b09098',tx3:'#705055',ac:'#d4849a',ac2:'#c96a82',ac3:'#e8a8b8',er:'#e07070',wn:'#d4aa70'},
+  purple:{bg:'#0a0812',s1:'#110f1e',s2:'#18162a',s3:'#221f36',br:'#2e2a44',tx:'#e8e4f8',tx2:'#9888c0',tx3:'#5a5278',ac:'#a78bfa',ac2:'#7c6fff',ac3:'#f472b6',er:'#f87171',wn:'#fbbf24'},
+  red:{bg:'#0f0808',s1:'#1a0e0e',s2:'#241414',s3:'#2e1a1a',br:'#3e2020',tx:'#f8e8e8',tx2:'#b08080',tx3:'#705050',ac:'#f87171',ac2:'#fb923c',ac3:'#fbbf24',er:'#ef4444',wn:'#f59e0b'},
+  blue:{bg:'#080e18',s1:'#0e1624',s2:'#141e30',s3:'#1a263c',br:'#1e3050',tx:'#e0eeff',tx2:'#7090c0',tx3:'#405870',ac:'#38bdf8',ac2:'#818cf8',ac3:'#34d399',er:'#f87171',wn:'#fbbf24'},
+  light:{bg:'#f0f0f5',s1:'#ffffff',s2:'#e8e8f0',s3:'#dcdce8',br:'#c8c8d8',tx:'#111118',tx2:'#44445a',tx3:'#88889a',ac:'#00c87a',ac2:'#6c5fff',ac3:'#e55a25',er:'#dd2233',wn:'#cc8800'}
+};
+function applyColor(v,val){
+  document.documentElement.style.setProperty('--'+v,val);
+  const h=document.getElementById('c-'+v+'-h');if(h&&h.value!==val)h.value=val;
+  const p=document.getElementById('c-'+v);if(p&&p.value!==val)try{p.value=val;}catch{}
+}
+function syncColorHex(v){
+  const h=document.getElementById('c-'+v+'-h');if(!h)return;
+  const val=h.value.trim();if(!/^#[0-9a-fA-F]{6}$/.test(val))return;
+  applyColor(v,val);
+}
+function applyPreset(name){
+  const p=PRESETS_DEF[name];if(!p)return;
+  COLOR_VARS.forEach(k=>{if(p[k])applyColor(k,p[k]);});
+  syncColorPickers();
+  updateGridColor();
+}
+function syncColorPickers(){
+  COLOR_VARS.forEach(v=>{
+    const cur=getComputedStyle(document.documentElement).getPropertyValue('--'+v).trim();
+    const p=document.getElementById('c-'+v);const h=document.getElementById('c-'+v+'-h');
+    if(p)try{p.value=cur;}catch{}
+    if(h)h.value=cur;
+  });
+}
+function updateGridColor(){
+  const ac=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim();
+  // parse hex to rgba
+  try{const r=parseInt(ac.slice(1,3),16),g=parseInt(ac.slice(3,5),16),b=parseInt(ac.slice(5,7),16);
+  document.body.style.setProperty('--grid-color',`rgba(${r},${g},${b},.02)`);}catch{}
+}
+function saveColors(){
+  const d=ld();if(!d.config)d.config={};
+  d.config.colors={};
+  COLOR_VARS.forEach(v=>{d.config.colors[v]=getComputedStyle(document.documentElement).getPropertyValue('--'+v).trim();});
+  sd(d);sN('✓ Colores guardados');
+}
+function loadColors(){
+  const d=ld();const c=d.config&&d.config.colors;
+  if(c){COLOR_VARS.forEach(v=>{if(c[v])applyColor(v,c[v]);});}
+  else applyPreset('default');
+  syncColorPickers();updateGridColor();
+}
+
+function applyFont(val){
+  const fonts={sa:"'Syne',sans-serif",mo:"'Space Mono',monospace",ms:"'Montserrat',sans-serif"};
+  document.body.style.fontFamily=fonts[val]||fonts.sa;
+  const d=ld();if(!d.config)d.config={};d.config.font=val;sd(d);
+}
+function loadFont(){const d=ld();const f=(d.config&&d.config.font)||'sa';applyFont(f);const el=document.getElementById('cfg-font');if(el)el.value=f;}
+
+// ══ LIQUIDEZ IMPS ══
+let lqImps=[];
+function initLqImps(){const d=ld();lqImps=JSON.parse(JSON.stringify((d.config&&d.config.impuestos)||[]));renderLqImps();}
+function renderLqImps(){
+  const c=document.getElementById('lq-imps');if(!c)return;
+  c.innerHTML=lqImps.map((imp,i)=>`
+    <div class="imp-row">
+      <input class="ii" type="text" value="${imp.nombre}" placeholder="Nombre" oninput="lqImps[${i}].nombre=this.value;calcLq()">
+      <select class="ii" onchange="lqImps[${i}].tipo=this.value;calcLq()" style="min-height:36px;font-size:10px">
+        <option value="pct" ${imp.tipo==='pct'?'selected':''}>%</option>
+        <option value="fijo" ${imp.tipo==='fijo'?'selected':''}>$fijo</option>
+      </select>
+      <input class="ii" type="number" value="${imp.tipo==='pct'?imp.pct:imp.monto}" oninput="lqIV(${i},this.value)">
+      <button onclick="lqImps.splice(${i},1);renderLqImps();calcLq()" style="background:transparent;border:1px solid var(--br);color:var(--tx3);width:28px;height:36px;cursor:pointer;font-size:14px">×</button>
+    </div>`).join('');
+}
+function lqIV(i,v){if(lqImps[i].tipo==='pct')lqImps[i].pct=parseFloat(v)||0;else lqImps[i].monto=parseFloat(v)||0;calcLq();}
+function addLqImp(){lqImps.push({nombre:'',tipo:'pct',pct:0,monto:0});renderLqImps();calcLq();}
+
+// ══ CALC LIQUIDEZ ══
+function calcLq(){
+  const bruta=parseFloat(document.getElementById('lq-bruta').value)||0;
+  const ventas=parseInt(document.getElementById('lq-ventas').value)||0;
+  const arts=parseInt(document.getElementById('lq-arts').value)||0;
+  const crepo=parseFloat(document.getElementById('lq-crepo').value)||0;
+  const box=document.getElementById('lq-res');
+  if(!bruta){box.style.display='none';return;}
+  let totalDesc=0,det=[];
+  lqImps.forEach(imp=>{const v=imp.tipo==='pct'?bruta*imp.pct/100:imp.monto;totalDesc+=v;det.push({...imp,val:v});});
+  const neta=bruta-totalDesc;
+  const pctD=bruta>0?totalDesc/bruta*100:0;
+  const ticket=ventas>0?bruta/ventas:0;
+  const fondoRepo=arts>0&&crepo>0?arts*crepo:0;
+  const liqReal=neta-fondoRepo;
+  box.innerHTML=`<div class="tkout">
+<span style="color:var(--tx3)">Facturación Bruta      </span> <span style="color:var(--tx)">${fv(bruta)}</span>
+${det.map(d=>`<span style="color:var(--tx3)">− ${(d.nombre||'Desc.')}${d.tipo==='pct'?' ('+d.pct+'%)':''}  </span><span style="color:var(--er)">−${fv(d.val)}</span>`).join('\n')}
+<span style="color:var(--tx3)">Total descuentos       </span> <span style="color:var(--er)">−${fv(totalDesc)} (${fmtp(pctD)})</span>
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<span style="color:var(--wn)">💧 INGRESO NETO REAL   </span> <span style="font-weight:700;color:var(--ac)">${fv(neta)}</span>
+${ventas>0?`<span style="color:var(--tx3)">Ticket prom. bruto     </span> <span style="color:var(--ac2)">${fv(ticket)}</span>\n<span style="color:var(--tx3)">Ventas                 </span> <span>${ventas}</span>`:''}
+${fondoRepo>0?`\n<span style="color:var(--tx3)">📦 Fondo reposición    </span> <span style="color:var(--er)">−${fv(fondoRepo)}</span>
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<span style="color:var(--wn)">✓ LIQUIDEZ DISPONIBLE  </span> <span style="font-weight:700;color:${liqReal>=0?'var(--ac)':'var(--er)'}">${fv(liqReal)}</span>`:''}
+  </div>`;
+  box.style.display='block';
+}
+
+// ══ GUARDAR PERIODO ══
+function guardarLq(){
+  const bruta=parseFloat(document.getElementById('lq-bruta').value)||0;
+  if(!bruta){sN('Ingresá la facturación bruta','err');return;}
+  const mes=document.getElementById('lq-mes').value||mesHoy();
+  const desc=document.getElementById('lq-desc').value.trim();
+  const ventas=parseInt(document.getElementById('lq-ventas').value)||0;
+  const arts=parseInt(document.getElementById('lq-arts').value)||0;
+  const crepo=parseFloat(document.getElementById('lq-crepo').value)||0;
+  let totalDesc=0;lqImps.forEach(imp=>{totalDesc+=imp.tipo==='pct'?bruta*imp.pct/100:imp.monto;});
+  const neta=bruta-totalDesc;const fondoRepo=arts>0&&crepo>0?arts*crepo:0;
+  const liqReal=neta-fondoRepo;const ticket=ventas>0?bruta/ventas:0;
+  const d=ld();if(!d.periodos)d.periodos=[];
+  d.periodos.unshift({id:'P'+Date.now(),mes,desc,bruta,totalDesc,neta,ventas,ticket,arts,crepo,fondoRepo,liqReal,imps:JSON.parse(JSON.stringify(lqImps))});
+  sd(d);renderLqHist();updateMesSels();renderMotores();
+  sN('✓ Período guardado');
+  ['lq-bruta','lq-ventas','lq-arts','lq-crepo','lq-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('lq-res').style.display='none';
+}
+function renderLqHist(){
+  const d=ld();const h=document.getElementById('lq-hist');const items=d.periodos||[];
+  if(!items.length){h.innerHTML=`<div style="font-family:var(--mo);font-size:10px;color:var(--tx3);text-align:center;padding:20px">Sin períodos registrados</div>`;return;}
+  const g={};items.forEach(p=>{if(!g[p.mes])g[p.mes]=[];g[p.mes].push(p);});
+  let html='';
+  Object.keys(g).sort().reverse().forEach(mes=>{
+    html+=`<div class="mhdr">${mesLong(mes)}</div>`;
+    g[mes].forEach(p=>{html+=`<div class="hi">
+      <div style="flex:1">
+        <div class="hid">💧 ${mesLabel(p.mes)}${p.desc?' — '+p.desc:''}</div>
+        <div class="hdate">Bruto ${fv(p.bruta)} · Desc −${fv(p.totalDesc)} · ${p.ventas||0} ventas${p.ticket?' · ticket '+fv(p.ticket):''}</div>
+        ${p.fondoRepo?`<div style="font-family:var(--mo);font-size:9px;color:var(--ac);margin-top:2px">Liq. disponible: ${fv(p.liqReal)}</div>`:''}
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="htot">${fv(p.neta)}</div>
+        <button class="hdel" onclick="delP('${p.id}')">×</button>
+      </div>
+    </div>`;});
+  });
+  h.innerHTML=html;
+}
+function delP(id){const d=ld();d.periodos=(d.periodos||[]).filter(p=>p.id!==id);sd(d);renderLqHist();updateMesSels();renderMotores();sN('Período eliminado');}
+
+// ══ MOTOR CROSS-TAB ══
+function getLiqByMes(mes){
+  const d=ld();
+  const ps=mes?(d.periodos||[]).filter(p=>p.mes===mes):(d.periodos||[]);
+  const es=mes?(d.egresos||[]).filter(e=>e.mes===mes):(d.egresos||[]);
+  const cs=mes?(d.costosFijos||[]).filter(c=>c.mes===mes):(d.costosFijos||[]);
+  const totalNeta=ps.reduce((s,p)=>s+(p.neta||0),0);
+  const totalRepo=ps.reduce((s,p)=>s+(p.fondoRepo||0),0);
+  const totalEgr=es.reduce((s,e)=>s+(e.monto||0),0);
+  const totalCF=cs.reduce((s,c)=>s+(c.monto||0),0);
+  return{totalNeta,totalRepo,totalEgr,totalCF,disp:totalNeta-totalRepo-totalEgr-totalCF};
+}
+function motorHTML(mes,titulo){
+  const{totalNeta,totalRepo,totalEgr,totalCF,disp}=getLiqByMes(mes);
+  return`<div class="motor-box">
+    <div class="motor-ttl">${titulo||'Motor de Liquidez'}</div>
+    <div class="motor-val ${disp<0?'neg':''}">${fv(disp)}</div>
+    <div class="motor-sub">Neto ${fv(totalNeta)} &nbsp;−&nbsp; Repo ${fv(totalRepo)} &nbsp;−&nbsp; Egresos ${fv(totalEgr)} &nbsp;−&nbsp; Fijos ${fv(totalCF)}</div>
+  </div>`;
+}
+function renderMotores(){
+  ['motor-egr','motor-inv'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=motorHTML(null,'Liquidez Disponible Total');});
+}
+
+// ══ COSTOS — CALCULADORA SIMPLE ══
+let prodList=[];
+let chartProdMargen=null;
+
+function addProd(){prodList.push({nombre:'',costo:0,qty:1,mult:3,pvpManual:0});renderProdList();calcProds();}
+function renderProdList(){
+  const c=document.getElementById('prod-calc-list');if(!c)return;
+  c.innerHTML=prodList.map((p,i)=>`
+    <div style="display:grid;grid-template-columns:1fr 75px 45px 50px 75px 28px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(42,42,58,.3)">
+      <input class="ii" type="text" value="${p.nombre}" placeholder="Nombre" oninput="prodList[${i}].nombre=this.value">
+      <input class="ii" type="number" value="${p.costo||''}" placeholder="$" oninput="prodList[${i}].costo=parseFloat(this.value)||0">
+      <input class="ii" type="number" value="${p.qty||1}" min="1" oninput="prodList[${i}].qty=parseInt(this.value)||1">
+      <input class="ii" type="number" value="${p.mult||3}" step="0.5" oninput="prodList[${i}].mult=parseFloat(this.value)||1">
+      <input class="ii" type="number" value="${p.pvpManual||''}" placeholder="manual" oninput="prodList[${i}].pvpManual=parseFloat(this.value)||0">
+      <button onclick="prodList.splice(${i},1);renderProdList();calcProds()" style="background:transparent;border:1px solid var(--br);color:var(--tx3);width:28px;height:36px;cursor:pointer;font-size:14px">×</button>
+    </div>`).join('');
+}
+
+function calcProds(){
+  // get pct imp from last period
+  const d=ld();const ps=d.periodos||[];
+  let pctImp=0;if(ps.length){const last=ps[0];pctImp=last.bruta>0?last.totalDesc/last.bruta*100:0;}
+  const box=document.getElementById('prod-calc-res');
+  if(!prodList.length){box.style.display='none';renderMargenChart([]);return;}
+
+  const rows=prodList.filter(p=>p.nombre||p.costo);
+  let totalCosto=0,totalRevSug=0,totalRevMan=0;
+  const chartLabels=[],chartMargens=[],chartMargensSImp=[];
+
+  let html=`<div class="tw"><table><thead><tr>
+    <th>Producto</th><th>Costo u.</th><th>Qty</th><th>Costo T.</th>
+    <th>×Mult</th><th>PVP sug.</th><th>PVP manual</th><th>Margen</th><th>Margen s/imp</th>
+  </tr></thead><tbody>`;
+
+  rows.forEach(p=>{
+    const cu=p.costo||0;const qty=p.qty||1;const ct=cu*qty;
+    const pvpSug=cu*(p.mult||1);const pvpEff=p.pvpManual>0?p.pvpManual:pvpSug;
+    const margen=pvpEff>0?(pvpEff-cu)/pvpEff*100:0;
+    const pvpNeto=pvpEff*(1-pctImp/100);
+    const margenSI=pvpNeto>0?(pvpNeto-cu)/pvpNeto*100:0;
+    totalCosto+=ct;totalRevSug+=pvpSug*qty;totalRevMan+=pvpEff*qty;
+    if(p.nombre){chartLabels.push(p.nombre);chartMargens.push(parseFloat(margen.toFixed(1)));chartMargensSImp.push(parseFloat(margenSI.toFixed(1)));}
+    html+=`<tr>
+      <td class="ac">${p.nombre||'—'}</td><td class="wn">${fv(cu)}</td><td class="mu">${qty}</td>
+      <td class="er">${fv(ct)}</td><td class="mu">×${p.mult||1}</td>
+      <td class="ac">${fv(pvpSug)}</td>
+      <td class="${p.pvpManual?'ac':'mu'}">${p.pvpManual?fv(p.pvpManual):'—'}</td>
+      <td class="${mgCls(margen)}">${fmtp(margen)}</td>
+      <td class="${mgCls(margenSI)}">${pctImp>0?fmtp(margenSI):'—'}</td>
+    </tr>`;
+  });
+  const gan=totalRevMan-totalCosto;
+  const margenTot=totalRevMan>0?(gan/totalRevMan)*100:0;
+  html+=`<tr class="tot-row"><td>TOTAL</td><td></td><td></td><td class="er">${fv(totalCosto)}</td><td></td><td class="ac">${fv(totalRevSug)}</td><td class="ac">${fv(totalRevMan)}</td><td class="${mgCls(margenTot)}">${fmtp(margenTot)}</td><td></td></tr>`;
+  if(pctImp>0)html+=`<tr><td colspan="9" style="font-family:var(--mo);font-size:8px;color:var(--tx3);padding:6px 9px">* Margen s/imp calculado con ${fmtp(pctImp)} de descuentos (último período registrado)</td></tr>`;
+  html+=`</tbody></table></div>`;
+  box.innerHTML=html;box.style.display='block';
+  renderMargenChart(chartLabels,chartMargens,chartMargensSImp,pctImp);
+}
+
+function renderMargenChart(labels,margens,margensSI,pctImp){
+  if(chartProdMargen){try{chartProdMargen.destroy();}catch{}chartProdMargen=null;}
+  const canvas=document.getElementById('cProdMargen');if(!canvas)return;
+  if(!labels||!labels.length){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);return;}
+  const ac=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#00e5a0';
+  const ac2=getComputedStyle(document.documentElement).getPropertyValue('--ac2').trim()||'#7c6fff';
+  const tx3=getComputedStyle(document.documentElement).getPropertyValue('--tx3').trim()||'#55556a';
+  const br=getComputedStyle(document.documentElement).getPropertyValue('--br').trim()||'#2a2a3a';
+  const ds=[{label:'Margen %',data:margens,backgroundColor:margens.map(v=>v>50?ac+'cc':v>30?'#ffaa00cc':'#ff4455cc'),borderColor:margens.map(v=>v>50?ac:v>30?'#ffaa00':'#ff4455'),borderWidth:1}];
+  if(pctImp>0&&margensSI&&margensSI.length)ds.push({label:'Margen s/imp %',data:margensSI,backgroundColor:margensSI.map(v=>v>50?ac2+'88':v>30?'#ffaa0088':'#ff445588'),borderColor:ac2,borderWidth:1});
+  chartProdMargen=new Chart(canvas,{type:'bar',data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tx3,font:{family:'Space Mono',size:8},boxWidth:8,padding:6}}},scales:{x:{grid:{color:br+'88'},ticks:{color:tx3,font:{size:8}}},y:{grid:{color:br+'88'},ticks:{color:tx3,font:{size:8},callback:v=>v+'%'},min:0,max:100}}}});
+}
+
+function saveProdCalc(){
+  const d=ld();if(!d.productos)d.productos=[];
+  prodList.filter(p=>p.nombre).forEach(p=>{d.productos.push({id:'PROD'+Date.now()+Math.random().toString(36).slice(2,5),nombre:p.nombre,costo:p.costo,mult:p.mult,pvpManual:p.pvpManual,qty:p.qty,mes:mesHoy()});});
+  sd(d);renderProdsGuardados();renderInvProdSel();sN('✓ Productos guardados');
+}
+function renderProdsGuardados(){
+  const d=ld();const prods=d.productos||[];const c=document.getElementById('prods-guardados');
+  if(!prods.length){c.innerHTML=`<div style="font-family:var(--mo);font-size:10px;color:var(--tx3);text-align:center;padding:14px">Sin productos guardados</div>`;return;}
+  c.innerHTML=`<div class="tw"><table><thead><tr><th>Nombre</th><th>Costo</th><th>×Mult</th><th>PVP</th><th>Mes</th><th></th></tr></thead><tbody>`
+    +prods.map(p=>`<tr><td class="ac">${p.nombre}</td><td class="er">${fv(p.costo)}</td><td class="mu">×${p.mult||'—'}</td><td class="ac">${p.pvpManual?fv(p.pvpManual):fv(p.costo*(p.mult||1))}</td><td class="mu">${mesLabel(p.mes)||''}</td><td><button onclick="delProd('${p.id}')" style="background:transparent;border:1px solid var(--br);color:var(--tx3);font-size:10px;padding:2px 7px;cursor:pointer">×</button></td></tr>`).join('')
+    +`</tbody></table></div>`;
+}
+function delProd(id){const d=ld();d.productos=(d.productos||[]).filter(p=>p.id!==id);sd(d);renderProdsGuardados();renderInvProdSel();sN('Producto eliminado');}
+
+// ══ EGRESOS ══
+function prevEgr(){
+  const monto=parseFloat(document.getElementById('e-monto').value)||0;const mes=document.getElementById('e-mes').value||mesHoy();
+  const box=document.getElementById('e-prev');if(!monto){box.style.display='none';return;}
+  const{disp}=getLiqByMes(mes);const post=disp-monto;
+  box.innerHTML=`<div class="tkout red" style="font-size:9px;padding:9px">Liq. del mes: <span style="color:var(--ac)">${fv(disp)}</span> &nbsp;→&nbsp; Después: <span style="color:${post>=0?'var(--ac)':'var(--er)'}">${fv(post)}</span></div>`;
+  box.style.display='block';
+}
+function guardarEgr(){
+  const mes=document.getElementById('e-mes').value||mesHoy();const cat=document.getElementById('e-cat').value;
+  const concepto=document.getElementById('e-concepto').value.trim();const monto=parseFloat(document.getElementById('e-monto').value)||0;
+  const medio=document.getElementById('e-medio').value;const obs=document.getElementById('e-obs').value.trim();
+  if(!monto){sN('Ingresá el monto','err');return;}if(!concepto){sN('Ingresá el concepto','err');return;}
+  const d=ld();if(!d.egresos)d.egresos=[];
+  d.egresos.unshift({id:'E'+Date.now(),mes,cat,concepto,monto,medio,obs});
+  sd(d);renderEgrs();renderMotores();sN('✓ Egreso registrado');
+  ['e-concepto','e-monto','e-obs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('e-prev').style.display='none';
+}
+function renderEgrs(){
+  const d=ld();const fM=document.getElementById('e-fil-mes').value;const fC=document.getElementById('e-fil-cat').value;
+  let items=d.egresos||[];if(fM)items=items.filter(e=>e.mes===fM);if(fC)items=items.filter(e=>e.cat===fC);
+  const h=document.getElementById('e-hist');
+  if(!items.length){h.innerHTML=`<div style="font-family:var(--mo);font-size:10px;color:var(--tx3);text-align:center;padding:20px">Sin egresos</div>`;document.getElementById('e-total').innerHTML='';return;}
+  const g={};items.forEach(e=>{if(!g[e.mes])g[e.mes]=[];g[e.mes].push(e);});
+  let html='';Object.keys(g).sort().reverse().forEach(mes=>{
+    html+=`<div class="mhdr">${mesLong(mes)}</div>`;
+    g[mes].forEach(e=>{html+=`<div class="hi egr"><div style="flex:1"><div class="hid red">${e.id}</div><div class="hdate">${mesLabel(e.mes)} · <span class="badge ber">${e.cat}</span></div><div class="hdesc">${e.concepto}${e.obs?' · '+e.obs:''} · ${e.medio}</div></div><div style="text-align:right;flex-shrink:0"><div class="htot er">${fv(e.monto)}</div><button class="hdel" onclick="delEgr('${e.id}')" style="margin-top:4px">×</button></div></div>`;});
+  });
+  const total=items.reduce((s,e)=>s+e.monto,0);
+  h.innerHTML=html;
+  document.getElementById('e-total').innerHTML=`<div style="background:var(--s2);border:1px solid var(--br);padding:11px;display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span style="font-family:var(--mo);font-size:7px;color:var(--tx3);letter-spacing:1px">TOTAL EGRESOS</span><span style="font-family:var(--mo);font-size:14px;font-weight:700;color:var(--er)">${fv(total)}</span></div>`;
+}
+function delEgr(id){const d=ld();d.egresos=(d.egresos||[]).filter(e=>e.id!==id);sd(d);renderEgrs();renderMotores();sN('Egreso eliminado');}
+
+// ══ COSTOS FIJOS ══
+function guardarCF(){
+  const mes=document.getElementById('cf-mes').value||mesHoy();const cat=document.getElementById('cf-cat').value;
+  const concepto=document.getElementById('cf-concepto').value.trim();const monto=parseFloat(document.getElementById('cf-monto').value)||0;
+  const rec=document.getElementById('cf-rec').value==='1';const notas=document.getElementById('cf-notas').value.trim();
+  if(!monto){sN('Ingresá el monto','err');return;}if(!concepto){sN('Ingresá el concepto','err');return;}
+  const d=ld();if(!d.costosFijos)d.costosFijos=[];
+  d.costosFijos.unshift({id:'CF'+Date.now(),mes,cat,concepto,monto,rec,notas});
+  sd(d);renderCFs();renderMotores();updateMesSels();sN('✓ Costo fijo registrado');
+  ['cf-concepto','cf-monto','cf-notas'].forEach(id=>document.getElementById(id).value='');
+}
+function renderCFs(){
+  const d=ld();const fM=document.getElementById('cf-fil-mes').value;
+  let items=d.costosFijos||[];if(fM)items=items.filter(c=>c.mes===fM);
+  const h=document.getElementById('cf-hist');
+  if(!items.length){h.innerHTML=`<div style="font-family:var(--mo);font-size:10px;color:var(--tx3);text-align:center;padding:20px">Sin costos fijos</div>`;document.getElementById('cf-total').innerHTML='';return;}
+  const g={};items.forEach(c=>{if(!g[c.mes])g[c.mes]=[];g[c.mes].push(c);});
+  let html='';Object.keys(g).sort().reverse().forEach(mes=>{
+    html+=`<div class="mhdr">${mesLong(mes)}</div>`;
+    g[mes].forEach(c=>{html+=`<div class="hi"><div style="flex:1"><div class="hid blue">${c.id}</div><div class="hdate">${mesLabel(c.mes)} · <span class="badge bblue">${c.cat}</span>${c.rec?' · 🔄':''}</div><div class="hdesc">${c.concepto}${c.notas?' · '+c.notas:''}</div></div><div style="text-align:right;flex-shrink:0"><div class="htot blue">${fv(c.monto)}</div><button class="hdel" onclick="delCF('${c.id}')" style="margin-top:4px">×</button></div></div>`;});
+  });
+  const total=items.reduce((s,c)=>s+c.monto,0);
+  h.innerHTML=html;
+  document.getElementById('cf-total').innerHTML=`<div style="background:var(--s2);border:1px solid var(--br);padding:11px;display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span style="font-family:var(--mo);font-size:7px;color:var(--tx3);letter-spacing:1px">TOTAL COSTOS FIJOS</span><span style="font-family:var(--mo);font-size:14px;font-weight:700;color:#44aaff">${fv(total)}</span></div>`;
+}
+function delCF(id){const d=ld();d.costosFijos=(d.costosFijos||[]).filter(c=>c.id!==id);sd(d);renderCFs();renderMotores();sN('Costo fijo eliminado');}
+
+// ══ PRECIOS EN TIEMPO REAL ══
+let _btcUSD=0,_blueV=0,_blueC=0,_usdtV=0,_usdtC=0;
+async function fetchPrecios(){
+  const st=document.getElementById('priceStatus');st.textContent='Cargando...';
+  try{const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true');const j=await r.json();_btcUSD=j.bitcoin.usd;const chg=j.bitcoin.usd_24h_change||0;document.getElementById('btcVal').textContent='US$'+fi(_btcUSD);document.getElementById('btcChg').textContent=(chg>=0?'+':'')+chg.toFixed(2)+'% 24h';document.getElementById('btcChg').style.color=chg>=0?'var(--ac)':'var(--er)';}catch{document.getElementById('btcVal').textContent='Error';}
+  try{const r=await fetch('https://dolarapi.com/v1/dolares/blue');const j=await r.json();_blueC=j.compra;_blueV=j.venta;document.getElementById('blueVal').textContent='$'+fi(_blueV);document.getElementById('blueSub').textContent='C:$'+fi(_blueC)+' V:$'+fi(_blueV);}
+  catch{try{const r2=await fetch('https://api.bluelytics.com.ar/v2/latest');const j2=await r2.json();_blueC=j2.blue.value_buy;_blueV=j2.blue.value_sell;document.getElementById('blueVal').textContent='$'+fi(_blueV);document.getElementById('blueSub').textContent='C:$'+fi(_blueC)+' V:$'+fi(_blueV);}catch{document.getElementById('blueVal').textContent='Error';}}
+  try{const r=await fetch('https://dolarapi.com/v1/dolares/cripto');const j=await r.json();_usdtC=j.compra;_usdtV=j.venta;document.getElementById('usdtVal').textContent='$'+fi(_usdtV);document.getElementById('usdtSub').textContent='C:$'+fi(_usdtC)+' V:$'+fi(_usdtV);}
+  catch{if(_blueV){_usdtV=Math.round(_blueV*1.04);_usdtC=Math.round(_blueV*1.03);document.getElementById('usdtVal').textContent='$'+fi(_usdtV);document.getElementById('usdtSub').textContent='≈ blue+4%';}else document.getElementById('usdtVal').textContent='Error';}
+  st.textContent='OK '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});updInvPrev();
+}
+function renderInvProdSel(){
+  const d=ld();const prods=d.productos||[];const sel=document.getElementById('inv-prod-sel');if(!sel)return;
+  sel.innerHTML='<option value="">— Seleccionar —</option>'+prods.map(p=>`<option value="${p.id}">${p.nombre} — ${fv(p.costo)}</option>`).join('');
+}
+
+// ══ INVERSIONES ══
+function updInvPrev(){
+  const activo=document.getElementById('inv-activo').value;const monto=parseFloat(document.getElementById('inv-monto').value)||0;const actual=parseFloat(document.getElementById('inv-actual').value)||0;
+  const box=document.getElementById('inv-prev');document.getElementById('inv-prod-row').style.display=activo==='PROD'?'block':'none';
+  if(!monto){box.style.display='none';return;}
+  let equiv='';
+  if(activo==='USD'&&_blueV)equiv=` → ${(monto/_blueV).toFixed(2)} USD`;
+  else if(activo==='USDT'&&_usdtV)equiv=` → ${(monto/_usdtV).toFixed(2)} USDT`;
+  else if(activo==='BTC'&&_btcUSD&&_blueV)equiv=` → ${(monto/(_btcUSD*_blueV)).toFixed(8)} BTC`;
+  const rend=actual>0?((actual-monto)/monto*100):0;const{disp}=getLiqByMes(null);
+  box.innerHTML=`<div class="tkout" style="font-size:9px;padding:9px">Monto: <span style="color:var(--ac)">${fv(monto)}</span>${equiv?` <span style="color:var(--wn)">${equiv}</span>`:''}<br>${actual>0?`Rendimiento: <span style="color:${rend>=0?'var(--ac)':'var(--er)'}">${rend>=0?'+':''}${fmtp(rend)}</span><br>`:''}Liquidez después: <span style="color:${(disp-monto)>=0?'var(--ac)':'var(--er)'}">${fv(disp-monto)}</span></div>`;
+  box.style.display='block';
+}
+function guardarInv(){
+  const mes=document.getElementById('inv-mes').value||mesHoy();const activo=document.getElementById('inv-activo').value;const desc=document.getElementById('inv-desc').value.trim();
+  const monto=parseFloat(document.getElementById('inv-monto').value)||0;const fuente=document.getElementById('inv-fuente').value;const actual=parseFloat(document.getElementById('inv-actual').value)||0;
+  const notas=document.getElementById('inv-notas').value.trim();const prodId=activo==='PROD'?document.getElementById('inv-prod-sel').value:'';
+  if(!monto){sN('Ingresá el monto','err');return;}
+  let equiv='';
+  if(activo==='USD'&&_blueV)equiv=(monto/_blueV).toFixed(2)+' USD';
+  else if(activo==='USDT'&&_usdtV)equiv=(monto/_usdtV).toFixed(2)+' USDT';
+  else if(activo==='BTC'&&_btcUSD&&_blueV)equiv=(monto/(_btcUSD*_blueV)).toFixed(8)+' BTC';
+  const d=ld();if(!d.inversiones)d.inversiones=[];
+  d.inversiones.unshift({id:'I'+Date.now(),mes,activo,desc,monto,fuente,actual,notas,equiv,prodId,btcRef:_btcUSD,blueRef:_blueV,usdtRef:_usdtV});
+  sd(d);renderInvs();sN('✓ Inversión registrada');
+  ['inv-monto','inv-actual','inv-notas','inv-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('inv-prev').style.display='none';
+}
+function renderInvs(){
+  const d=ld();const items=d.inversiones||[];
+  const tI=items.reduce((s,i)=>s+i.monto,0);const tA=items.reduce((s,i)=>s+(i.actual||i.monto),0);const rend=tI>0?(tA-tI)/tI*100:0;
+  const ACLBL={USD:'💵 USD Blue',USDT:'🪙 USDT',BTC:'₿ Bitcoin',PROD:'📦 Producto',FONDO_REPO:'🔄 Fondo Repo',OTRO:'📌 Otro'};
+  const ACCOL={USD:'#ffaa00',USDT:'#7c6fff',BTC:'#ff6b35',PROD:'var(--ac)',FONDO_REPO:'var(--ac2)',OTRO:'var(--tx3)'};
+  document.getElementById('inv-port').innerHTML=items.length?`
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kicon">💼</div><div class="klbl">Total invertido</div><div class="kval">${fv(tI)}</div></div>
+      <div class="kpi ${rend>=0?'':'neg'}"><div class="kicon">${rend>=0?'📈':'📉'}</div><div class="klbl">Valor actual</div><div class="kval ${rend>=0?'':'neg'}">${fv(tA)}</div></div>
+    </div>
+    <div style="background:var(--s2);border:1px solid var(--br);padding:10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-family:var(--mo);font-size:7px;color:var(--tx3)">RENDIMIENTO TOTAL</span>
+      <span style="font-family:var(--mo);font-size:14px;font-weight:700;color:${rend>=0?'var(--ac)':'var(--er)'}">${rend>=0?'+':''}${fmtp(rend)}</span>
+    </div>`:'';
+  if(!items.length){document.getElementById('inv-hist').innerHTML=`<div style="font-family:var(--mo);font-size:10px;color:var(--tx3);text-align:center;padding:14px">Sin inversiones</div>`;return;}
+  const g={};items.forEach(i=>{if(!g[i.mes])g[i.mes]=[];g[i.mes].push(i);});
+  let html='';Object.keys(g).sort().reverse().forEach(mes=>{
+    html+=`<div class="mhdr">${mesLong(mes)}</div>`;
+    g[mes].forEach(inv=>{
+      const act=inv.actual||inv.monto;const rv=inv.monto>0?(act-inv.monto)/inv.monto*100:0;
+      const refLine=inv.blueRef?'<div style="font-family:var(--mo);font-size:8px;color:var(--tx3)">Blue:$'+fi(inv.blueRef)+(inv.btcRef?' · BTC:$'+fi(inv.btcRef*inv.blueRef):'')+' </div>':'';
+      const col=ACCOL[inv.activo]||'var(--ac)';
+      html+='<div class="hi"><div style="flex:1">'
+        +'<div class="hid" style="color:'+col+'">'+(ACLBL[inv.activo]||inv.activo)+'</div>'
+        +'<div class="hdate">'+mesLabel(inv.mes)+' · '+inv.fuente+'</div>'
+        +'<div class="hdesc">'+(inv.desc||'')+(inv.equiv?' ('+inv.equiv+')':'')+(inv.notas?' · '+inv.notas:'')+'</div>'
+        +refLine
+        +'</div><div style="text-align:right;flex-shrink:0">'
+        +'<div class="htot '+(rv>=0?'':'er')+'">'+fv(act)+'</div>'
+        +'<div style="font-family:var(--mo);font-size:8px;color:'+(rv>=0?'var(--ac)':'var(--er)')+';margin-top:2px">'+(rv>=0?'+':'')+fmtp(rv)+'</div>'
+        +'<button class="hdel" onclick="delInv(\''+inv.id+'\')" style="margin-top:4px">×</button>'
+        +'</div></div>';
+    });
+  });
+  document.getElementById('inv-hist').innerHTML=html;
+}
+function delInv(id){const d=ld();d.inversiones=(d.inversiones||[]).filter(i=>i.id!==id);sd(d);renderInvs();sN('Inversión eliminada');}
+
+// ══ DASHBOARD ══
+let dashCharts={};
+function destroyDash(){Object.values(dashCharts).forEach(c=>{try{c.destroy();}catch{}});dashCharts={};}
+
+function renderDash(){
+  destroyDash();
+  const d=ld();const mesSel=document.getElementById('dash-mes-sel').value;
+  const periodos=[...(d.periodos||[])].reverse();const egresos=d.egresos||[];const cfs=d.costosFijos||[];const prods=d.productos||[];const invs=d.inversiones||[];
+  const meses=[...new Set([...periodos.map(p=>p.mes),...egresos.map(e=>e.mes),...cfs.map(c=>c.mes)])].sort();
+  const{totalNeta,totalRepo,totalEgr,totalCF,disp}=getLiqByMes(mesSel||null);
+  const psBySel=mesSel?periodos.filter(p=>p.mes===mesSel):periodos;
+  const totalBruto=psBySel.reduce((s,p)=>s+p.bruta,0);
+  const ventas=psBySel.reduce((s,p)=>s+(p.ventas||0),0);
+  const ticketP=ventas>0?totalBruto/ventas:0;
+  const margenP=totalBruto>0?totalNeta/totalBruto*100:0;
+  const resultado=totalNeta-totalEgr-totalCF;
+  const tInv=invs.reduce((s,i)=>s+i.monto,0);const tInvA=invs.reduce((s,i)=>s+(i.actual||i.monto),0);
+
+  // Motor display
+  document.getElementById('dash-motor').innerHTML=motorHTML(mesSel||null,mesSel?`Liquidez — ${mesLong(mesSel)}`:'Liquidez Total Acumulada');
+
+  // KPIs
+  document.getElementById('dash-kpis').innerHTML=`<div class="kpi-grid">
+    <div class="kpi"><div class="kicon">💰</div><div class="klbl">Facturación bruta</div><div class="kval">${fv(totalBruto)}</div><div class="ksub">${psBySel.length} registros</div></div>
+    <div class="kpi ${resultado<0?'neg':''}"><div class="kicon">📊</div><div class="klbl">Ingreso neto</div><div class="kval ${resultado<0?'neg':''}">${fv(totalNeta)}</div></div>
+    <div class="kpi neg"><div class="kicon">💸</div><div class="klbl">Egresos + Fijos</div><div class="kval neg">−${fv(totalEgr+totalCF)}</div><div class="ksub">${egresos.length}e + ${cfs.length}f</div></div>
+    <div class="kpi ${resultado<0?'neg':''}"><div class="kicon">${resultado>=0?'📈':'📉'}</div><div class="klbl">Resultado operativo</div><div class="kval ${resultado<0?'neg':''}">${fv(resultado)}</div></div>
+    <div class="kpi org"><div class="kicon">🎫</div><div class="klbl">Ticket promedio</div><div class="kval org">${fv(ticketP)}</div><div class="ksub">${ventas} ventas</div></div>
+    <div class="kpi wn"><div class="kicon">📈</div><div class="klbl">Margen promedio</div><div class="kval wn">${fmtp(margenP)}</div></div>
+    <div class="kpi pur"><div class="kicon">💼</div><div class="klbl">Portafolio</div><div class="kval pur">${fv(tInvA)}</div><div class="ksub">inv. ${fv(tInv)}</div></div>
+    <div class="kpi ${disp<0?'neg':''}"><div class="kicon">💧</div><div class="klbl">Liquidez disponible</div><div class="kval ${disp<0?'neg':''}">${fv(disp)}</div></div>
+  </div>`;
+
+  const tx3c='#55556a',brc='rgba(42,42,58,.4)',acHex='#00e5a0';
+  const gs={responsive:true,maintainAspectRatio:false};
+  const tx={color:tx3c,font:{family:'Space Mono',size:8}};const gr={color:brc};
+  const fY=v=>'$'+fi(v);
+
+  const pByM=m=>periodos.filter(p=>p.mes===m);
+  const eByM=m=>egresos.filter(e=>e.mes===m).reduce((s,e)=>s+e.monto,0);
+  const cByM=m=>cfs.filter(c=>c.mes===m).reduce((s,c)=>s+c.monto,0);
+  const nByM=m=>pByM(m).reduce((s,p)=>s+p.neta,0);
+  const lbls=meses.map(m=>mesLabel(m));
+
+  // BAR: ingresos vs egresos
+  if(meses.length){
+    dashCharts.bar=new Chart(document.getElementById('cBar'),{type:'bar',data:{labels:lbls,datasets:[
+      {label:'Ingresos',data:meses.map(m=>nByM(m)),backgroundColor:'rgba(0,229,160,.7)',borderColor:acHex,borderWidth:1},
+      {label:'Egresos',data:meses.map(m=>eByM(m)),backgroundColor:'rgba(255,68,85,.6)',borderColor:'#ff4455',borderWidth:1},
+      {label:'Costos Fijos',data:meses.map(m=>cByM(m)),backgroundColor:'rgba(68,170,255,.6)',borderColor:'#44aaff',borderWidth:1}
+    ]},options:{...gs,plugins:{legend:{labels:{color:tx3c,font:{family:'Space Mono',size:7},boxWidth:8,padding:5}}},scales:{x:{grid:gr,ticks:tx},y:{grid:gr,ticks:{...tx,callback:fY}}}}});
+
+    // LINE: resultado neto mensual
+    dashCharts.line=new Chart(document.getElementById('cLine'),{type:'line',data:{labels:lbls,datasets:[{data:meses.map(m=>nByM(m)-eByM(m)-cByM(m)),borderColor:'#7c6fff',backgroundColor:'rgba(124,111,255,.12)',tension:.4,fill:true,pointBackgroundColor:'#7c6fff',pointRadius:4}]},options:{...gs,plugins:{legend:{display:false}},scales:{x:{grid:gr,ticks:tx},y:{grid:gr,ticks:{...tx,callback:fY}}}}});
+
+    // LIQ disponible mensual
+    dashCharts.liq=new Chart(document.getElementById('cLiq'),{type:'line',data:{labels:lbls,datasets:[{data:meses.map(m=>getLiqByMes(m).disp),borderColor:acHex,backgroundColor:'rgba(0,229,160,.08)',tension:.4,fill:true,pointBackgroundColor:acHex,pointRadius:4}]},options:{...gs,plugins:{legend:{display:false}},scales:{x:{grid:gr,ticks:tx},y:{grid:gr,ticks:{...tx,callback:fY}}}}});
+  }
+
+  // DOUGHNUT: egresos por categoría
+  const catMap={};egresos.forEach(e=>{catMap[e.cat]=(catMap[e.cat]||0)+e.monto;});cfs.forEach(c=>{catMap[c.cat]=(catMap[c.cat]||0)+c.monto;});
+  const catKeys=Object.keys(catMap);
+  if(catKeys.length){
+    const dCols=['#00e5a0','#7c6fff','#ff6b35','#ffaa00','#ff4455','#44aaff','#e0c080','#cc88ff','#55ddff','#ff88cc'];
+    dashCharts.dough=new Chart(document.getElementById('cDough'),{
+      type:'doughnut',
+      data:{labels:catKeys,datasets:[{data:catKeys.map(k=>catMap[k]),backgroundColor:dCols.slice(0,catKeys.length),borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{color:tx3c,font:{size:8},boxWidth:8,padding:5}}}}
+    });
+  }
+
+  // MARGEN POR PRODUCTO — usa productos guardados
+  if(prods.length){
+    const pctImp=periodos.length&&periodos[periodos.length-1]?periodos[periodos.length-1].bruta>0?periodos[periodos.length-1].totalDesc/periodos[periodos.length-1].bruta*100:0:0;
+    const plbls=prods.map(p=>p.nombre);
+    const pmargens=prods.map(p=>{const pvp=p.pvpManual>0?p.pvpManual:p.costo*(p.mult||1);return pvp>0?parseFloat(((pvp-p.costo)/pvp*100).toFixed(1)):0;});
+    const pmargensSI=prods.map(p=>{const pvp=p.pvpManual>0?p.pvpManual:p.costo*(p.mult||1);const neto=pvp*(1-pctImp/100);return neto>0?parseFloat(((neto-p.costo)/neto*100).toFixed(1)):0;});
+    const cols=['#00e5a0','#7c6fff','#ff6b35','#ffaa00','#44aaff','#ff88cc','#cc88ff','#e0c080'];
+    dashCharts.margen=new Chart(document.getElementById('cDashMargen'),{type:'bar',data:{labels:plbls,datasets:[
+      {label:'Margen %',data:pmargens,backgroundColor:pmargens.map(v=>v>50?'rgba(0,229,160,.7)':v>30?'rgba(255,170,0,.7)':'rgba(255,68,85,.7)'),borderColor:pmargens.map(v=>v>50?acHex:v>30?'#ffaa00':'#ff4455'),borderWidth:1},
+      {label:'Margen s/imp %',data:pmargensSI,backgroundColor:'rgba(124,111,255,.5)',borderColor:'#7c6fff',borderWidth:1}
+    ]},options:{...gs,plugins:{legend:{labels:{color:tx3c,font:{family:'Space Mono',size:7},boxWidth:8,padding:5}}},scales:{x:{grid:gr,ticks:tx},y:{grid:gr,ticks:{...tx,callback:v=>v+'%'},min:0,max:100}}}});
+
+    // tabla margen
+    document.getElementById('dash-margen-table').innerHTML=`<div class="tw"><table><thead><tr><th>Producto</th><th>Costo</th><th>×Mult</th><th>PVP</th><th>Ganancia u.</th><th>Margen %</th><th>Margen s/imp</th></tr></thead><tbody>`
+      +prods.map((p,i)=>{const pvp=p.pvpManual>0?p.pvpManual:p.costo*(p.mult||1);const gan=pvp-p.costo;const mg=pmargens[i];const mgSI=pmargensSI[i];return`<tr><td class="ac">${p.nombre}</td><td class="er">${fv(p.costo)}</td><td class="mu">×${p.mult||'—'}</td><td class="ac">${fv(pvp)}</td><td class="${mgCls(mg)}">${fv(gan)}</td><td class="${mgCls(mg)}">${fmtp(mg)}</td><td class="${mgCls(mgSI)}">${pctImp>0?fmtp(mgSI):'—'}</td></tr>`;}).join('')
+      +`</tbody></table></div>`;
+  } else {
+    document.getElementById('dash-margen-table').innerHTML=`<div style="font-family:var(--mo);font-size:9px;color:var(--tx3);padding:10px">Sin productos guardados. Cargá productos en la pestaña Costos.</div>`;
+  }
+
+  // HISTÓRICO MENSUAL
+  if(meses.length){
+    document.getElementById('dash-historico').innerHTML=`<div class="tw"><table><thead><tr><th>Mes</th><th>Bruto</th><th>Neto</th><th>Egresos</th><th>Fijos</th><th>Resultado</th><th>Margen</th><th>Ventas</th></tr></thead><tbody>`
+      +meses.map(m=>{
+        const ps=pByM(m);const br=ps.reduce((s,p)=>s+p.bruta,0);const ne=nByM(m);const eg=eByM(m);const cf=cByM(m);const res=ne-eg-cf;const mg=br>0?ne/br*100:0;const v=ps.reduce((s,p)=>s+(p.ventas||0),0);
+        return`<tr><td class="ac">${mesLong(m)}</td><td>${fv(br)}</td><td class="ac">${fv(ne)}</td><td class="er">−${fv(eg)}</td><td style="color:#44aaff">−${fv(cf)}</td><td class="${res>=0?'ac':'er'}">${fv(res)}</td><td class="${mgCls(mg)}">${fmtp(mg)}</td><td class="mu">${v}</td></tr>`;
+      }).join('')
+      +`</tbody></table></div>`;
+  } else document.getElementById('dash-historico').innerHTML=`<div style="font-family:var(--mo);font-size:9px;color:var(--tx3);padding:10px">Sin datos</div>`;
+
+  // ESTADO FINANCIERO
+  document.getElementById('dash-estado').innerHTML=`<div class="tkout wn">
+Facturación bruta total:   ${fv(totalBruto)}
+Ingreso neto total:        ${fv(totalNeta)}
+Fondo de reposición:       ${fv(totalRepo)}
+Total egresos:             ${fv(totalEgr)}
+Total costos fijos:        ${fv(totalCF)}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Resultado operativo:       ${fv(resultado)}
+Liquidez disponible:       ${fv(disp)}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Portafolio invertido:      ${fv(tInv)}
+Valor actual portafolio:   ${fv(tInvA)}
+Gan/Pérd. inversiones:     ${fv(tInvA-tInv)}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Períodos:    ${(d.periodos||[]).length}
+Egresos:     ${egresos.length}
+Costos fijos:${cfs.length}
+Inversiones: ${invs.length}
+Productos:   ${prods.length}
+  </div>`;
+}
+
+// ══ MES SELECTORS ══
+function updateMesSels(){
+  const d=ld();
+  const meses=[...new Set([...(d.periodos||[]).map(p=>p.mes),...(d.egresos||[]).map(e=>e.mes),...(d.costosFijos||[]).map(c=>c.mes)])].sort().reverse();
+  [['e-fil-mes','Todos los meses'],['cf-fil-mes','Todos los meses'],['dash-mes-sel','Todo el período']].forEach(([sid,def])=>{
+    const s=document.getElementById(sid);if(!s)return;const v=s.value;
+    s.innerHTML=`<option value="">${def}</option>`+meses.map(m=>`<option value="${m}">${mesLong(m)}</option>`).join('');
+    if(v)s.value=v;
+  });
+}
+
+// ══ GITHUB ══
+function saveGHCfg(){localStorage.setItem('sm_gh5',JSON.stringify({token:document.getElementById('gh-token').value,user:document.getElementById('gh-user').value,repo:document.getElementById('gh-repo').value,file:document.getElementById('gh-file').value}));sN('✓ Config guardada');}
+function loadGHCfg(){const c=JSON.parse(localStorage.getItem('sm_gh5')||'{}');if(c.token)document.getElementById('gh-token').value=c.token;if(c.user)document.getElementById('gh-user').value=c.user;if(c.repo)document.getElementById('gh-repo').value=c.repo;if(c.file)document.getElementById('gh-file').value=c.file;}
+function ghC(){return{token:document.getElementById('gh-token').value.trim(),user:document.getElementById('gh-user').value.trim(),repo:document.getElementById('gh-repo').value.trim(),file:document.getElementById('gh-file').value.trim()||'datos.json'};}
+async function ghTest(){const{token,user,repo}=ghC();const st=document.getElementById('gh-st');if(!token||!user||!repo){sN('Completá los campos','err');return;}st.textContent='⏳ Probando...';try{const r=await fetch(`https://api.github.com/repos/${user}/${repo}`,{headers:{Authorization:`token ${token}`}});st.textContent=r.ok?`✓ Conectado: ${user}/${repo}`:`✗ Error ${r.status}`;}catch(e){st.textContent='✗ '+e.message;}}
+async function ghSave(){const{token,user,repo,file}=ghC();const st=document.getElementById('gh-st');if(!token||!user||!repo){sN('Completá los campos','err');return;}st.textContent='⏳ Subiendo...';try{let sha=null;const g=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/${file}`,{headers:{Authorization:`token ${token}`}});if(g.ok){const j=await g.json();sha=j.sha;}const bytes=new TextEncoder().encode(JSON.stringify(ld(),null,2));let bin='';for(let i=0;i<bytes.byteLength;i++)bin+=String.fromCharCode(bytes[i]);const body={message:`SEA MUSE backup ${new Date().toLocaleString('es-AR')}`,content:btoa(bin)};if(sha)body.sha=sha;const r=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/${file}`,{method:'PUT',headers:{Authorization:`token ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});st.textContent=r.ok?'✓ Guardado — '+new Date().toLocaleTimeString():'✗ Error';if(r.ok)sN('✓ Subido a GitHub');}catch(e){st.textContent='✗ '+e.message;}}
+async function ghLoad(){const{token,user,repo,file}=ghC();const st=document.getElementById('gh-st');if(!token||!user||!repo){sN('Completá los campos','err');return;}st.textContent='⏳ Cargando...';try{const r=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/${file}`,{headers:{Authorization:`token ${token}`}});if(!r.ok){st.textContent='✗ No encontrado';return;}const j=await r.json();const bin=atob(j.content);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);sd(JSON.parse(new TextDecoder().decode(bytes)));st.textContent='✓ Cargado — '+new Date().toLocaleTimeString();sN('✓ Datos cargados');initAll();}catch(e){st.textContent='✗ '+e.message;}}
+
+// ══ EXPORT/IMPORT ══
+function exportJSON(){const b=new Blob([JSON.stringify(ld(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='seamuse_'+mesHoy()+'.json';a.click();sN('✓ Exportado');}
+function exportCSV(){const d=ld();const rows=[['Tipo','Mes','ID','Descripción','Monto','Neto','Ventas','FondoRepo','LiqReal']];(d.periodos||[]).forEach(p=>rows.push(['Período',p.mes,p.id,p.desc||'',p.bruta,p.neta,p.ventas||0,p.fondoRepo||0,p.liqReal||0]));(d.egresos||[]).forEach(e=>rows.push(['Egreso',e.mes,e.id,e.concepto,e.monto,'','','','']));(d.costosFijos||[]).forEach(c=>rows.push(['CostoFijo',c.mes,c.id,c.concepto,c.monto,'','','','']));const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='seamuse_'+mesHoy()+'.csv';a.click();sN('✓ CSV exportado');}
+function importJSON(input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{sd(JSON.parse(e.target.result));initAll();sN('✓ Importado');}catch{sN('Error al importar','err');}};r.readAsText(f);input.value='';}
+function clearAll(){openModal('⚠ Borrar todos los datos','<div style="font-family:var(--mo);font-size:11px;color:var(--tx2);line-height:1.8">Esta acción eliminará todos los datos. Es irreversible.</div>',`<button class="btn btn-p" style="background:var(--er);color:#fff" onclick="confirmClear()">🗑 Borrar todo</button><button class="btn btn-s" onclick="closeModal()">Cancelar</button>`,true);}
+function confirmClear(){localStorage.removeItem(SK);closeModal();initAll();sN('Datos eliminados');}
+
+// ══ CONFIG ══
+function saveIdent(){const d=ld();if(!d.config)d.config={};d.config.nombre=document.getElementById('cfg-nombre').value||'SEA MUSE';d.config.lb=document.getElementById('cfg-lb').value||'SM';sd(d);const parts=d.config.nombre.split(' ');document.getElementById('hdr-nombre').innerHTML=parts[0]+' <span>'+parts.slice(1).join(' ')+'</span>';document.getElementById('hdr-lb').textContent=d.config.lb;sN('✓ Identidad guardada');}
+function loadIdent(){const d=ld();const c=d.config||{};if(c.nombre){const parts=c.nombre.split(' ');document.getElementById('hdr-nombre').innerHTML=parts[0]+' <span>'+parts.slice(1).join(' ')+'</span>';document.getElementById('cfg-nombre').value=c.nombre;}if(c.lb){document.getElementById('hdr-lb').textContent=c.lb;document.getElementById('cfg-lb').value=c.lb;}}
+
+let cfgImps=[];
+function loadCfgImps(){const d=ld();cfgImps=JSON.parse(JSON.stringify((d.config&&d.config.impuestos)||[]));renderCfgImps();}
+function renderCfgImps(){const c=document.getElementById('cfg-imps');if(!c)return;c.innerHTML=cfgImps.map((imp,i)=>`<div class="imp-row"><input class="ii" type="text" value="${imp.nombre}" placeholder="Nombre" oninput="cfgImps[${i}].nombre=this.value"><select class="ii" onchange="cfgImps[${i}].tipo=this.value" style="min-height:36px;font-size:10px"><option value="pct" ${imp.tipo==='pct'?'selected':''}>%</option><option value="fijo" ${imp.tipo==='fijo'?'selected':''}>$fijo</option></select><input class="ii" type="number" value="${imp.tipo==='pct'?imp.pct:imp.monto}" oninput="cfgImps[${i}].${imp.tipo==='pct'?'pct':'monto'}=parseFloat(this.value)||0"><button onclick="cfgImps.splice(${i},1);renderCfgImps()" style="background:transparent;border:1px solid var(--br);color:var(--tx3);width:28px;height:36px;cursor:pointer;font-size:14px">×</button></div>`).join('');}
+function addCfgImp(){cfgImps.push({nombre:'',tipo:'pct',pct:0,monto:0});renderCfgImps();}
+function saveCfgImps(){const d=ld();if(!d.config)d.config={};d.config.impuestos=JSON.parse(JSON.stringify(cfgImps));sd(d);sN('✓ Impuestos guardados');}
+
+// ══ MODAL ══
+function openModal(tit,body,foot,red){document.getElementById('mtit').textContent=tit;document.getElementById('mtit').className='mtit'+(red?' red':'');document.getElementById('mbox').className='modal'+(red?' red':'');document.getElementById('mbody').innerHTML=body;document.getElementById('mfoot').innerHTML=foot;document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+
+// ══ TABS ══
+function showTab(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');if(btn)btn.classList.add('active');
+  if(name==='dashboard')renderDash();
+  if(name==='costos'){renderProdsGuardados();if(prodList.length)calcProds();else renderMargenChart([],[],[],0);}
+  if(name==='inversiones'){renderInvs();renderMotores();renderInvProdSel();}
+  if(name==='egresos'){renderMotores();}
+  if(name==='fijos'){renderCFs();updateMesSels();}
+  if(name==='config'){syncColorPickers();}
+}
+
+// ══ HEADER ══
+function updateHdr(){const d=ld();const n=new Date();const dd=String(n.getDate()).padStart(2,'0'),mm=String(n.getMonth()+1).padStart(2,'0'),yy=n.getFullYear(),hh=String(n.getHours()).padStart(2,'0'),mi=String(n.getMinutes()).padStart(2,'0'),ss=String(n.getSeconds()).padStart(2,'0');document.getElementById('hm').innerHTML=`${dd}/${mm}/${yy} ${hh}:${mi}:${ss}<br>${(d.periodos||[]).length}p · ${(d.egresos||[]).length}e · ${(d.inversiones||[]).length}i`;}
+
+// ══ INIT ══
+function initAll(){
+  loadColors();loadFont();loadIdent();loadCfgImps();loadGHCfg();
+  initLqImps();renderLqHist();renderEgrs();renderCFs();renderInvs();renderProdsGuardados();
+  renderMotores();renderInvProdSel();updateMesSels();updateHdr();
+}
+
+document.getElementById('lq-mes').value=mesHoy();
+document.getElementById('e-mes').value=mesHoy();
+document.getElementById('cf-mes').value=mesHoy();
+document.getElementById('inv-mes').value=mesHoy();
+initAll();
+setInterval(updateHdr,1000);
+</script>
+</body>
+</html>
